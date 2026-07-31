@@ -1,144 +1,147 @@
-/**
- * АвтоДиагностика AI — Landing Page
- * Smooth scroll, nav highlight, mobile menu, animations
- */
+/* ============================================
+   АвтоДиагностика AI — Main JavaScript
+   Navigation, scroll effects, reveal animations
+   ============================================ */
 
 document.addEventListener('DOMContentLoaded', () => {
-    initNavScroll();
-    initMobileMenu();
-    initSmoothScroll();
-    initScrollReveal();
-    initStatsCounter();
-});
 
-// Sticky nav background
-function initNavScroll() {
+    // ── DOM references ───────────────────────
     const nav = document.getElementById('nav');
-    if (!nav) return;
+    const navLinks = document.getElementById('navLinks');
+    const mobileToggle = document.getElementById('mobileToggle');
+    const allNavLinks = navLinks.querySelectorAll('a[href^="#"]');
+    const revealElements = document.querySelectorAll('.reveal');
+    const screenshotsScroll = document.getElementById('screenshotsScroll');
 
-    window.addEventListener('scroll', () => {
-        if (window.scrollY > 20) {
-            nav.classList.add('scrolled');
-        } else {
-            nav.classList.remove('scrolled');
-        }
-    });
-}
-
-// Mobile menu
-function initMobileMenu() {
-    const toggle = document.getElementById('mobileToggle');
-    const links = document.querySelector('.nav-links');
-    if (!toggle || !links) return;
-
-    toggle.addEventListener('click', () => {
-        links.classList.toggle('open');
+    // ── Mobile menu toggle ──────────────────
+    mobileToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('open');
+        mobileToggle.classList.toggle('open', isOpen);
+        document.body.style.overflow = isOpen ? 'hidden' : '';
     });
 
-    // Close menu on link click
-    links.querySelectorAll('a').forEach(link => {
+    // Close mobile menu on link click
+    allNavLinks.forEach(link => {
         link.addEventListener('click', () => {
-            links.classList.remove('open');
+            navLinks.classList.remove('open');
+            mobileToggle.classList.remove('open');
+            document.body.style.overflow = '';
         });
     });
-}
 
-// Smooth scroll for anchor links
-function initSmoothScroll() {
+    // Close on outside click
+    document.addEventListener('click', (e) => {
+        if (navLinks.classList.contains('open') &&
+            !nav.contains(e.target)) {
+            navLinks.classList.remove('open');
+            mobileToggle.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+    });
+
+    // ── Scroll: nav background ──────────────
+    let lastScroll = 0;
+    function onScroll() {
+        const scrollY = window.scrollY;
+        nav.classList.toggle('scrolled', scrollY > 20);
+
+        // Active link tracking
+        let currentSection = '';
+        document.querySelectorAll('section[id], header[id]').forEach(section => {
+            const top = section.offsetTop - 120;
+            if (scrollY >= top) {
+                currentSection = section.getAttribute('id');
+            }
+        });
+
+        allNavLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === '#' + currentSection);
+        });
+
+        // Scroll reveal
+        revealElements.forEach(el => {
+            const rect = el.getBoundingClientRect();
+            const windowHeight = window.innerHeight;
+            if (rect.top < windowHeight - 80) {
+                el.classList.add('visible');
+            }
+        });
+
+        lastScroll = scrollY;
+    }
+
+    // Trigger once on load
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    // ── Smooth scroll for anchor links ──────
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', (e) => {
             const href = anchor.getAttribute('href');
             if (href === '#') return;
-            
+
             const target = document.querySelector(href);
             if (target) {
                 e.preventDefault();
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+                const navHeight = nav.offsetHeight;
+                const targetTop = target.getBoundingClientRect().top + window.scrollY - navHeight - 8;
+                window.scrollTo({ top: targetTop, behavior: 'smooth' });
             }
         });
     });
-}
 
-// Scroll-triggered reveal animations
-function initScrollReveal() {
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in');
-                observer.unobserve(entry.target);
+    // ── Screenshots horizontal scroll ───────
+    if (screenshotsScroll) {
+        // Mouse wheel horizontal scroll
+        screenshotsScroll.addEventListener('wheel', (e) => {
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                e.preventDefault();
+                screenshotsScroll.scrollLeft += e.deltaY;
             }
-        });
-    }, {
-        threshold: 0.1,
-        rootMargin: '0px 0px -40px 0px'
-    });
+        }, { passive: false });
 
-    // Animate feature cards
-    document.querySelectorAll('.feature-card').forEach((card, i) => {
-        card.classList.add(`delay-${(i % 4) + 1}`);
-        observer.observe(card);
-    });
+        // Touch swipe
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchScrollLeft = 0;
 
-    // Animate car cards
-    document.querySelectorAll('.car-card').forEach((card, i) => {
-        card.classList.add(`delay-${(i % 3) + 1}`);
-        observer.observe(card);
-    });
+        screenshotsScroll.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+            touchScrollLeft = screenshotsScroll.scrollLeft;
+        }, { passive: true });
 
-    // Animate steps
-    document.querySelectorAll('.step').forEach((step, i) => {
-        step.classList.add(`delay-${i + 1}`);
-        observer.observe(step);
-    });
+        screenshotsScroll.addEventListener('touchmove', (e) => {
+            const deltaX = e.touches[0].clientX - touchStartX;
+            const deltaY = e.touches[0].clientY - touchStartY;
 
-    // Animate download cards
-    document.querySelectorAll('.download-card').forEach((card, i) => {
-        card.classList.add(`delay-${i + 1}`);
-        observer.observe(card);
-    });
-}
-
-// Animated counter for stats (runs once on load)
-function initStatsCounter() {
-    const stats = document.querySelectorAll('.stat-number');
-    
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                observer.unobserve(entry.target);
-                // Stats already have their final values in HTML
-                entry.target.style.opacity = '1';
+            if (Math.abs(deltaX) > Math.abs(deltaY)) {
+                e.preventDefault();
+                screenshotsScroll.scrollLeft = touchScrollLeft - deltaX;
             }
-        });
-    }, { threshold: 0.5 });
+        }, { passive: false });
+    }
 
-    stats.forEach(stat => {
-        stat.style.opacity = '0';
-        stat.style.transition = 'opacity 0.6s ease';
-        observer.observe(stat);
+    // ── Keyboard navigation ─────────────────
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+            navLinks.classList.remove('open');
+            mobileToggle.classList.remove('open');
+            document.body.style.overflow = '';
+        }
     });
 
-    // Fade them in immediately too (fallback)
-    setTimeout(() => {
-        stats.forEach(stat => {
-            stat.style.opacity = '1';
-        });
-    }, 600);
-}
-
-// Parallax effect for hero floating elements
-document.addEventListener('mousemove', (e) => {
-    const floating = document.querySelectorAll('.hero-floating');
-    if (!floating.length) return;
-
-    const x = (e.clientX / window.innerWidth - 0.5) * 20;
-    const y = (e.clientY / window.innerHeight - 0.5) * 20;
-
-    floating.forEach((el, i) => {
-        const factor = i === 0 ? 1 : -1;
-        el.style.transform = `translate(${x * factor}px, ${y * factor}px)`;
+    // ── Resize handler ──────────────────────
+    let resizeTimeout;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            if (window.innerWidth > 768 && navLinks.classList.contains('open')) {
+                navLinks.classList.remove('open');
+                mobileToggle.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        }, 250);
     });
+
 });

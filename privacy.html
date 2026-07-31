@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CareAgent — Политика конфиденциальности</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; color: #141418; }
+    h1 { font-size: 1.6rem; }
+    h2 { font-size: 1.15rem; margin-top: 1.5rem; }
+    a { color: #e53935; }
+  </style>
+</head>
+<body>
+  <h1>CareAgent — политика конфиденциальности</h1>
+  <p>Обновлено: 2026-07-24</p>
+  <p>CareAgent — голосовой помощник для пожилых людей и их семей. Это <strong>не медицинское изделие</strong> и <strong>не служба экстренного вызова 112</strong>.</p>
+
+  <h2>Какие данные обрабатываются</h2>
+  <ul>
+    <li>Текст диалога с ИИ (Grok / xAI) для ответов помощника</li>
+    <li>Напоминания, задачи, контакты SOS, сведения о семье — на устройстве и при включённой синхронизации в облаке семьи</li>
+    <li>При SOS — возможны геолокация и SMS вашим контактам</li>
+    <li>Микрофон — только для распознавания речи на устройстве / в системе</li>
+  </ul>
+
+  <h2>Где хранятся данные</h2>
+  <ul>
+    <li><strong>На телефоне</strong> — локальная база приложения</li>
+    <li><strong>Облако семьи</strong> (код household) — сервер Netlify Blobs для синхронизации между устройствами семьи</li>
+    <li><strong>xAI</strong> — текст запросов к Grok при использовании ИИ (по их политике)</li>
+  </ul>
+
+  <h2>Ключи API</h2>
+  <p>В коммерческом режиме ключ xAI может храниться на сервере (hosted). Пользователь не обязан вводить ключи. Платный голос ElevenLabs — опционально.</p>
+
+  <h2>Контакты</h2>
+  <p>Вопросы: через GitHub issues репозитория careagent / сайт продукта.</p>
+  <p><a href="/">← На главную</a></p>
+</body>
+</html>

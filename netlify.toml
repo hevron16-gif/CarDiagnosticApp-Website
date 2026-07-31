@@ -1,0 +1,40 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/care-proxy/*"
+  to = "/.netlify/functions/care-proxy?path=:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/family-api"
+  to = "/.netlify/functions/family-api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/family-api/*"
+  to = "/.netlify/functions/family-api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/careagent/*"
+  to = "/careagent/index.html"
+  status = 200
+
+[[headers]]
+  for = "/care-proxy/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization, xi-api-key, Accept, X-Care-Mode"
+
+[[headers]]
+  for = "/family-api/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+    Access-Control-Allow-Methods = "GET, POST, OPTIONS"
+    Access-Control-Allow-Headers = "Content-Type, Authorization, X-Care-Device"

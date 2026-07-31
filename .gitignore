@@ -1,2 +1,10 @@
-downloads/
+﻿node_modules/
+.netlify/
+downloads/*
+!downloads/README.md
+*.apk
+*.aab
 *.zip
+.env
+.DS_Store
+Thumbs.db
